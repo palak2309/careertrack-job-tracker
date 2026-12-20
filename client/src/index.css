@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-card);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--bg-card);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--brand-primary);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--bg-subtle);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--bg-muted);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--bg-accent);
+  --color-accent-foreground: var(--brand-deep);
+  --color-destructive: #e11d48;
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--border-color);
+  --color-input: var(--border-color);
+  --color-ring: var(--brand-primary);
+}
+
+:root {
+  --bg-canvas: #faf9fd;
+  --bg-card: #ffffff;
+  --bg-subtle: #f4f1fb;
+  --bg-muted: #f1eff6;
+  --bg-accent: #f3e8ff;
+  --border-color: #e6e1f2;
+  --text-primary: #17112b;
+  --text-muted: #68617e;
+  --brand-primary: #7c3aed;
+  --brand-deep: #5b21b6;
+  --brand-lavender: #a78bfa;
+  --brand-pink: #f472b6;
+  --brand-pink-soft: #fdf2f8;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #0c0915;
+  --bg-card: #141023;
+  --bg-subtle: #1b1630;
+  --bg-muted: #1e1933;
+  --bg-accent: #2a2048;
+  --border-color: #2b2345;
+  --text-primary: #f6f4ff;
+  --text-muted: #a199bc;
+  --brand-primary: #8b5cf6;
+  --brand-deep: #c4b5fd;
+  --brand-lavender: #a78bfa;
+  --brand-pink: #f472b6;
+  --brand-pink-soft: #31152c;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--border-color);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.45);
+}
