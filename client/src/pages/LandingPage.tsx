@@ -744,8 +744,12 @@ export function LandingPage() {
           <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-[#6b6b78] sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; {new Date().getFullYear()} CareerTrack. All rights reserved.</p>
             <div className="flex flex-wrap items-center gap-5">
-              <span>Privacy Policy (Placeholder)</span>
-              <span>Terms of Service (Placeholder)</span>
+              <Link to="/privacy" className="transition-colors hover:text-[#f5f5f7]">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="transition-colors hover:text-[#f5f5f7]">
+                Terms of Service
+              </Link>
             </div>
           </div>
         </div>
