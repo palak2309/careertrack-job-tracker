@@ -1,14 +1,16 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build outputs
 dist/
+build/
 *.tsbuildinfo
 
-# Environment files
+# Environment and secret files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.local
 
 # Logs
 npm-debug.log*
