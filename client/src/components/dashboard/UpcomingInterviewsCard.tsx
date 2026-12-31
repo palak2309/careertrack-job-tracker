@@ -13,18 +13,19 @@ interface UpcomingInterviewsCardProps {
 export function UpcomingInterviewsCard({ interviews }: UpcomingInterviewsCardProps) {
   return (
     <Card className="h-full">
-      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/70 pb-4">
         <div>
-          <CardTitle>Upcoming Interviews</CardTitle>
+          <p className="font-mono text-[11px] text-muted-foreground">02 · Conversations</p>
+          <CardTitle className="mt-1">Upcoming Interviews</CardTitle>
           <CardDescription>Scheduled rounds &amp; preparation links</CardDescription>
         </div>
         <Button asChild variant="ghost" size="sm">
           <Link to="/interviews">
-            Schedule <ArrowRight className="h-3.5 w-3.5" />
+            Schedule <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} />
           </Link>
         </Button>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-5 sm:pt-5">
         {interviews.length === 0 ? (
           <EmptyState
             icon={CalendarClock}
@@ -32,27 +33,30 @@ export function UpcomingInterviewsCard({ interviews }: UpcomingInterviewsCardPro
             description="Scheduled technical, screening, and HR rounds will appear here with meeting links."
           />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {interviews.map((round) => (
               <div
                 key={round.id}
-                className="flex items-start justify-between gap-3 rounded-2xl border border-border/80 bg-secondary/25 p-3.5"
+                className="flex items-start justify-between gap-3 rounded-[var(--radius-control)] border border-border/80 bg-background/70 p-3.5"
               >
                 <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-semibold text-foreground truncate">
+                  <Link
+                    to={`/interviews/${round.id}`}
+                    className="block truncate text-sm font-semibold text-foreground transition-colors hover:text-[var(--brand-primary)]"
+                  >
                     {round.roundName} · {round.companyName}
-                  </p>
+                  </Link>
                   <p className="text-xs text-muted-foreground truncate">
                     {round.jobTitle} ({round.interviewType})
                   </p>
-                  <p className="text-xs font-medium text-purple-600 dark:text-purple-400">
-                    {formatShortDate(round.interviewDate)} at {round.interviewTime}
+                  <p className="font-mono text-xs font-medium tabular-nums text-[var(--brand-teal)]">
+                    {formatShortDate(round.interviewDate)} · {round.interviewTime}
                   </p>
                 </div>
                 {round.meetingLink && (
                   <Button asChild variant="soft" size="sm">
                     <a href={round.meetingLink} target="_blank" rel="noreferrer">
-                      <Video className="h-3.5 w-3.5" />
+                      <Video className="h-3.5 w-3.5" strokeWidth={1.65} />
                       Join
                     </a>
                   </Button>

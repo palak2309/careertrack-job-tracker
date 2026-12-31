@@ -24,51 +24,68 @@ import {
   type ApplicationPriority,
   type ApplicationStatus,
   type EmploymentType,
+  type JobApplication,
   type WorkMode,
 } from '@/types'
 
-const quickAddSchema = z.object({
-  companyName: z.string().trim().min(1, 'Company name is required').max(120),
-  jobTitle: z.string().trim().min(1, 'Job title is required').max(140),
-  jobLocation: z.string().trim().max(120).optional(),
-  workMode: z.enum(['Remote', 'Hybrid', 'On-site']),
-  employmentType: z.enum(['Internship', 'Full-time', 'Part-time', 'Contract']),
-  salaryOrStipend: z.string().trim().max(80).optional(),
-  applicationDate: z.string().min(1, 'Application date is required'),
-  applicationDeadline: z.string().optional(),
-  status: z.enum([
-    'Saved',
-    'Applied',
-    'Assessment',
-    'Screening',
-    'Interview',
-    'Technical Round',
-    'HR Round',
-    'Offer Received',
-    'Rejected',
-    'Withdrawn',
-  ]),
-  priority: z.enum(['High', 'Medium', 'Low']),
-  jobPostingUrl: z
-    .string()
-    .trim()
-    .optional()
-    .refine((val) => !val || /^https?:\/\/.+/.test(val), {
-      message: 'Enter a valid URL starting with http:// or https://',
-    }),
-  personalNotes: z.string().trim().max(1000).optional(),
-})
+const quickAddSchema = z
+  .object({
+    companyName: z.string().trim().min(1, 'Company name is required').max(120),
+    jobTitle: z.string().trim().min(1, 'Job title is required').max(140),
+    jobLocation: z.string().trim().max(120).optional(),
+    workMode: z.enum(['Remote', 'Hybrid', 'On-site']),
+    employmentType: z.enum(['Internship', 'Full-time', 'Part-time', 'Contract', 'Freelance']),
+    salaryOrStipend: z.string().trim().max(80).optional(),
+    applicationDate: z.string().min(1, 'Application date is required'),
+    applicationDeadline: z.string().optional(),
+    status: z.enum([
+      'Saved',
+      'Applied',
+      'Assessment',
+      'Screening',
+      'Interview',
+      'Technical Round',
+      'HR Round',
+      'Offer Received',
+      'Rejected',
+      'Withdrawn',
+    ]),
+    priority: z.enum(['High', 'Medium', 'Low']),
+    jobPostingUrl: z
+      .string()
+      .trim()
+      .optional()
+      .refine((val) => !val || /^https?:\/\/.+/.test(val), {
+        message: 'Enter a valid URL starting with http:// or https://',
+      }),
+    personalNotes: z.string().trim().max(1000).optional(),
+  })
+  .refine(
+    (data) =>
+      !data.applicationDeadline ||
+      !data.applicationDate ||
+      data.applicationDeadline >= data.applicationDate,
+    {
+      path: ['applicationDeadline'],
+      message: 'Deadline cannot be earlier than application date',
+    }
+  )
 
 interface QuickAddApplicationModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onSaved?: (application: JobApplication) => void
 }
 
 function getTodayIso(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
-export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplicationModalProps) {
+export function QuickAddApplicationModal({
+  open,
+  onOpenChange,
+  onSaved,
+}: QuickAddApplicationModalProps) {
   const createMutation = useCreateQuickApplication()
 
   const [companyName, setCompanyName] = useState('')
@@ -119,6 +136,7 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (createMutation.isPending) return
 
     const parsed = quickAddSchema.safeParse({
       companyName,
@@ -149,9 +167,10 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
 
     setErrors({})
     try {
-      await createMutation.mutateAsync(parsed.data)
+      const saved = await createMutation.mutateAsync(parsed.data)
       resetForm()
       onOpenChange(false)
+      onSaved?.(saved)
     } catch (err) {
       setErrors({
         form: err instanceof Error ? err.message : 'Unable to save application right now.',
@@ -165,14 +184,13 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
         <DialogHeader>
           <DialogTitle>Quick Add Application</DialogTitle>
           <DialogDescription>
-            Log an opportunity into CareerTrack. Phase 1 saves to your local browser workspace until
-            Supabase sync is wired in Phase 2.
+            Log an opportunity into your authenticated CareerTrack Supabase workspace.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {errors.form && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300">
+            <div className="rounded-[var(--radius-control)] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive">
               {errors.form}
             </div>
           )}
@@ -189,7 +207,7 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
                 }}
                 placeholder="e.g. Stripe"
               />
-              {errors.companyName && <p className="text-xs text-rose-500">{errors.companyName}</p>}
+              {errors.companyName && <p className="text-xs text-destructive">{errors.companyName}</p>}
             </div>
 
             <div className="space-y-1.5">
@@ -203,7 +221,7 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
                 }}
                 placeholder="e.g. Software Engineer Intern"
               />
-              {errors.jobTitle && <p className="text-xs text-rose-500">{errors.jobTitle}</p>}
+              {errors.jobTitle && <p className="text-xs text-destructive">{errors.jobTitle}</p>}
             </div>
           </div>
 
@@ -252,6 +270,7 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
                   <SelectItem value="Full-time">Full-time</SelectItem>
                   <SelectItem value="Part-time">Part-time</SelectItem>
                   <SelectItem value="Contract">Contract</SelectItem>
+                  <SelectItem value="Freelance">Freelance</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -284,7 +303,7 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
                 }}
               />
               {errors.applicationDate && (
-                <p className="text-xs text-rose-500">{errors.applicationDate}</p>
+                <p className="text-xs text-destructive">{errors.applicationDate}</p>
               )}
             </div>
 
@@ -294,8 +313,14 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
                 id="ct-deadline"
                 type="date"
                 value={applicationDeadline}
-                onChange={(e) => setApplicationDeadline(e.target.value)}
+                onChange={(e) => {
+                  setApplicationDeadline(e.target.value)
+                  clearFieldError('applicationDeadline')
+                }}
               />
+              {errors.applicationDeadline && (
+                <p className="text-xs text-destructive">{errors.applicationDeadline}</p>
+              )}
             </div>
           </div>
 
@@ -334,7 +359,7 @@ export function QuickAddApplicationModal({ open, onOpenChange }: QuickAddApplica
               placeholder="https://company.com/careers/role"
             />
             {errors.jobPostingUrl && (
-              <p className="text-xs text-rose-500">{errors.jobPostingUrl}</p>
+              <p className="text-xs text-destructive">{errors.jobPostingUrl}</p>
             )}
           </div>
 

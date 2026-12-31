@@ -14,11 +14,12 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
 
   return (
     <Card className="h-full">
-      <CardHeader className="pb-3">
-        <CardTitle>Status Distribution</CardTitle>
-        <CardDescription>Pipeline breakdown across all tracked stages</CardDescription>
+      <CardHeader className="border-b border-border/70 pb-4">
+        <p className="font-mono text-[11px] text-muted-foreground">Fig. 02 · Funnel Share</p>
+        <CardTitle className="mt-1">Status Distribution</CardTitle>
+        <CardDescription>Pipeline breakdown across all active and closed stages</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-5 sm:pt-5">
         {total === 0 ? (
           <EmptyState
             icon={PieChartIcon}
@@ -26,17 +27,17 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
             description="Your application stages (Saved, Applied, Interview, Offer) will populate here automatically."
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4">
-            <div className="h-[220px] w-full">
+          <div className="space-y-4">
+            <div className="relative h-[168px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={data}
                     dataKey="count"
                     nameKey="status"
-                    innerRadius={56}
-                    outerRadius={84}
-                    paddingAngle={3}
+                    innerRadius={48}
+                    outerRadius={70}
+                    paddingAngle={2.5}
                     strokeWidth={0}
                   >
                     {data.map((entry) => (
@@ -47,32 +48,40 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
                     contentStyle={{
                       backgroundColor: 'var(--bg-card)',
                       borderColor: 'var(--border-color)',
-                      borderRadius: '12px',
+                      borderRadius: '10px',
                       fontSize: '12px',
+                      boxShadow: 'var(--shadow-sm)',
                       color: 'var(--text-primary)',
                     }}
                   />
                 </PieChart>
               </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display text-2xl font-medium tabular-nums text-foreground leading-none">
+                  {total}
+                </span>
+                <span className="mt-1 font-mono text-[10px] text-muted-foreground">Total</span>
+              </div>
             </div>
 
-            <ul className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
+            <ul className="space-y-1.5 max-h-[140px] overflow-y-auto pr-1">
               {data.map((item) => {
                 const pct = Math.round((item.count / total) * 100)
                 return (
                   <li
                     key={item.status}
-                    className="flex items-center justify-between rounded-xl bg-secondary/45 px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-[var(--radius-control)] border border-border/70 bg-background/70 px-3 py-1.5 text-xs"
                   >
                     <span className="flex items-center gap-2 font-medium text-foreground">
                       <span
-                        className="h-2.5 w-2.5 rounded-full shrink-0"
+                        className="h-2 w-2 rounded-full shrink-0"
                         style={{ backgroundColor: STATUS_CHART_COLORS[item.status] }}
+                        aria-hidden="true"
                       />
                       {item.status}
                     </span>
-                    <span className="font-mono text-muted-foreground">
-                      {item.count} ({pct}%)
+                    <span className="font-mono text-muted-foreground tabular-nums">
+                      {item.count} · {pct}%
                     </span>
                   </li>
                 )

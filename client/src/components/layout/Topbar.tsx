@@ -1,8 +1,8 @@
-import { Bell, Menu, Moon, Plus, Search, Sun } from 'lucide-react'
+import { Bell, LogOut, Menu, Moon, Plus, Search, Sun } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
-import { dashboardService } from '@/services/dashboardService'
 
 interface TopbarProps {
   onOpenMobileMenu: () => void
@@ -20,30 +20,38 @@ export function Topbar({
   onSearchChange,
 }: TopbarProps) {
   const { theme, toggleTheme } = useTheme()
+  const { signOut } = useAuth()
   const navigate = useNavigate()
-  const isBackendConnected = dashboardService.isBackendConfigured()
+
+  const handleSignOut = async () => {
+    await signOut()
+    navigate('/login', { replace: true })
+  }
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-card/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       <div className="flex items-center gap-3 flex-1 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-foreground hover:bg-secondary lg:hidden cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-border bg-card text-foreground transition-colors hover:bg-secondary lg:hidden cursor-pointer"
           aria-label="Open navigation menu"
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-4 w-4" strokeWidth={1.65} />
         </button>
 
         {/* Search bar */}
         <div className="relative hidden sm:block w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            strokeWidth={1.65}
+          />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Filter dashboard by company or role..."
-            className="h-9 w-full rounded-xl border border-border bg-secondary/45 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-purple-500 focus:bg-card focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
+            placeholder="Search companies, roles, stages"
+            className="h-9 w-full rounded-[var(--radius-control)] border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-150 focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20"
             aria-label="Filter dashboard"
           />
         </div>
@@ -51,19 +59,11 @@ export function Topbar({
 
       <div className="flex items-center gap-2 sm:gap-2.5">
         <span
-          className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-purple-200/80 bg-purple-50/80 px-2.5 py-1 text-[11px] font-medium text-purple-700 dark:border-purple-800/70 dark:bg-purple-950/60 dark:text-purple-300"
-          title={
-            isBackendConnected
-              ? 'Connected to Express & Supabase API'
-              : 'Phase 1 local browser storage — Supabase & Express connect in Phase 2'
-          }
+          className="hidden md:inline-flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)]"
+          title="Connected to authenticated Supabase PostgreSQL with Row Level Security"
         >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              isBackendConnected ? 'bg-emerald-500' : 'bg-pink-500'
-            }`}
-          />
-          {isBackendConnected ? 'API Connected' : 'Local Preview (Phase 1)'}
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-teal)]" aria-hidden="true" />
+          Supabase · RLS
         </span>
 
         <Button
@@ -74,9 +74,9 @@ export function Topbar({
           aria-label="View reminders"
           className="relative"
         >
-          <Bell className="h-4 w-4" />
+          <Bell className="h-4 w-4" strokeWidth={1.65} />
           {pendingRemindersCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-pink-500 px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-rose)] px-1 font-mono text-[10px] font-medium tabular-nums text-white">
               {pendingRemindersCount > 9 ? '9+' : pendingRemindersCount}
             </span>
           )}
@@ -89,7 +89,11 @@ export function Topbar({
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         >
-          {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+          {theme === 'dark' ? (
+            <Sun className="h-4 w-4" strokeWidth={1.65} />
+          ) : (
+            <Moon className="h-4 w-4" strokeWidth={1.65} />
+          )}
         </Button>
 
         <Button
@@ -99,8 +103,19 @@ export function Topbar({
           className="h-9 px-3.5"
           aria-label="Quick Add Application"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
           <span className="hidden sm:inline">Quick Add</span>
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={handleSignOut}
+          aria-label="Sign out"
+          title="Sign out"
+        >
+          <LogOut className="h-4 w-4" strokeWidth={1.65} />
         </Button>
       </div>
     </header>

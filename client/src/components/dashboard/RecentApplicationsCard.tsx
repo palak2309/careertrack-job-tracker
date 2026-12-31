@@ -19,18 +19,19 @@ export function RecentApplicationsCard({
 }: RecentApplicationsCardProps) {
   return (
     <Card className="h-full">
-      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/70 pb-4">
         <div>
-          <CardTitle>Recent Applications</CardTitle>
-          <CardDescription>Latest roles added to your pipeline</CardDescription>
+          <p className="font-mono text-[11px] text-muted-foreground">01 · Active Roles</p>
+          <CardTitle className="mt-1">Recent Applications</CardTitle>
+          <CardDescription>Latest opportunities added to your pipeline</CardDescription>
         </div>
         <Button asChild variant="ghost" size="sm">
           <Link to="/applications">
-            View all <ArrowRight className="h-3.5 w-3.5" />
+            View all <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} />
           </Link>
         </Button>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-5 sm:pt-5">
         {applications.length === 0 ? (
           <EmptyState
             icon={Briefcase}
@@ -38,39 +39,47 @@ export function RecentApplicationsCard({
             description="Add your first internship or job application to start tracking stages and follow-ups."
             action={
               <Button type="button" size="sm" onClick={onOpenQuickAdd}>
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" strokeWidth={1.75} />
                 Quick Add Application
               </Button>
             }
           />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {applications.map((app) => (
-              <div
+              <Link
                 key={app.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border/80 bg-secondary/25 p-3.5 transition-colors hover:bg-secondary/50"
+                to={`/applications/${app.id}`}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[var(--radius-control)] border border-border/80 bg-background/70 p-3.5 transition-colors duration-150 hover:bg-secondary/60 hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-semibold text-sm text-foreground truncate">{app.jobTitle}</p>
                     <span
                       className={cn(
-                        'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium',
+                        'inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium',
                         PRIORITY_BADGE_STYLES[app.priority]
                       )}
                     >
                       {app.priority}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground/85">{app.companyName}</span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                    <span className="font-medium text-[var(--text-secondary)]">
+                      {app.companyName}
+                    </span>
+                    <span aria-hidden="true">·</span>
                     <span>{app.employmentType}</span>
+                    <span aria-hidden="true">·</span>
                     <span>{app.workMode}</span>
                     {app.jobLocation && (
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {app.jobLocation}
-                      </span>
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3 w-3" strokeWidth={1.65} aria-hidden="true" />
+                          {app.jobLocation}
+                        </span>
+                      </>
                     )}
                   </div>
                 </div>
@@ -78,17 +87,17 @@ export function RecentApplicationsCard({
                 <div className="flex items-center justify-between sm:flex-col sm:items-end gap-1.5 shrink-0">
                   <span
                     className={cn(
-                      'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+                      'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
                       STATUS_BADGE_STYLES[app.status]
                     )}
                   >
                     {app.status}
                   </span>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                     Applied {formatShortDate(app.applicationDate)}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

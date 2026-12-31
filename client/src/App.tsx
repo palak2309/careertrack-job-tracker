@@ -1,21 +1,93 @@
+import { Suspense, lazy } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import {
-  BarChart3,
-  BellRing,
-  Briefcase,
-  Building2,
-  CalendarDays,
-  FileText,
-  MessageSquareMore,
-  Settings,
-  Sparkles,
-  Users,
-} from 'lucide-react'
+import { AuthProvider } from '@/context/AuthContext'
 import { ThemeProvider } from '@/context/ThemeContext'
-import { AppLayout } from '@/layouts/AppLayout'
-import { DashboardPage } from '@/pages/DashboardPage'
-import { ModuleRoadmapPage } from '@/pages/ModuleRoadmapPage'
+import { ProtectedRoute, PublicOnlyRoute } from '@/components/auth/RouteGuards'
+import { RouteLoadingFallback } from '@/components/ui/PageFallback'
+
+const LandingPage = lazy(() =>
+  import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage }))
+)
+const LoginPage = lazy(() =>
+  import('@/pages/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+)
+const SignupPage = lazy(() =>
+  import('@/pages/auth/SignupPage').then((m) => ({ default: m.SignupPage }))
+)
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
+)
+const ResetPasswordPage = lazy(() =>
+  import('@/pages/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+)
+const AuthCallbackPage = lazy(() =>
+  import('@/pages/auth/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage }))
+)
+const AppLayout = lazy(() =>
+  import('@/layouts/AppLayout').then((m) => ({ default: m.AppLayout }))
+)
+const DashboardPage = lazy(() =>
+  import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+)
+const ApplicationsPage = lazy(() =>
+  import('@/pages/ApplicationsPage').then((m) => ({ default: m.ApplicationsPage }))
+)
+const ApplicationDetailPage = lazy(() =>
+  import('@/pages/ApplicationDetailPage').then((m) => ({ default: m.ApplicationDetailPage }))
+)
+const CompaniesPage = lazy(() =>
+  import('@/pages/CompaniesPage').then((m) => ({ default: m.CompaniesPage }))
+)
+const CompanyDetailPage = lazy(() =>
+  import('@/pages/CompanyDetailPage').then((m) => ({ default: m.CompanyDetailPage }))
+)
+const RecruitersPage = lazy(() =>
+  import('@/pages/RecruitersPage').then((m) => ({ default: m.RecruitersPage }))
+)
+const RecruiterDetailPage = lazy(() =>
+  import('@/pages/RecruiterDetailPage').then((m) => ({ default: m.RecruiterDetailPage }))
+)
+const InterviewsPage = lazy(() =>
+  import('@/pages/InterviewsPage').then((m) => ({ default: m.InterviewsPage }))
+)
+const InterviewDetailPage = lazy(() =>
+  import('@/pages/InterviewDetailPage').then((m) => ({ default: m.InterviewDetailPage }))
+)
+const RemindersPage = lazy(() =>
+  import('@/pages/RemindersPage').then((m) => ({ default: m.RemindersPage }))
+)
+const ResumesPage = lazy(() =>
+  import('@/pages/ResumesPage').then((m) => ({ default: m.ResumesPage }))
+)
+const ResumeIntelligencePage = lazy(() =>
+  import('@/pages/ResumeIntelligencePage').then((m) => ({
+    default: m.ResumeIntelligencePage,
+  }))
+)
+const CareerIntelligencePage = lazy(() =>
+  import('@/pages/CareerIntelligencePage').then((m) => ({
+    default: m.CareerIntelligencePage,
+  }))
+)
+const AnalyticsPage = lazy(() =>
+  import('@/pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+)
+const CalendarPage = lazy(() =>
+  import('@/pages/CalendarPage').then((m) => ({ default: m.CalendarPage }))
+)
+const JobsPage = lazy(() =>
+  import('@/pages/JobsPage').then((m) => ({ default: m.JobsPage }))
+)
+const JobDetailPage = lazy(() =>
+  import('@/pages/JobDetailPage').then((m) => ({ default: m.JobDetailPage }))
+)
+const CareerProfilePage = lazy(() =>
+  import('@/pages/CareerProfilePage').then((m) => ({ default: m.CareerProfilePage }))
+)
+const SettingsPage = lazy(() =>
+  import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+)
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,184 +102,51 @@ export function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<AppLayout />}>
-              <Route path="/" element={<DashboardPage />} />
-              <Route
-                path="/applications"
-                element={
-                  <ModuleRoadmapPage
-                    title="Applications Pipeline"
-                    description="Full CRUD job application management with table view, drag-and-drop Kanban board, filtering, sorting, and status history."
-                    phase="Phase 3"
-                    icon={Briefcase}
-                    plannedFeatures={[
-                      'Table view & Kanban board across 10 statuses',
-                      'Search, multi-facet filtering, sorting & pagination',
-                      'Dedicated Application Details page & status audit history',
-                      'Supabase PostgreSQL persistence via Express REST API',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/companies"
-                element={
-                  <ModuleRoadmapPage
-                    title="Company Directory"
-                    description="Centralized company profiles linked to multiple job applications, industry notes, and LinkedIn links."
-                    phase="Phase 4"
-                    icon={Building2}
-                    plannedFeatures={[
-                      'Company profiles with industry, location & website',
-                      'Linked applications roll-up per company',
-                      'Company research notes and culture insights',
-                      'Direct search and recruiter association',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/recruiters"
-                element={
-                  <ModuleRoadmapPage
-                    title="Recruiter Contacts"
-                    description="Track recruiter conversations, designations, contact info, and associated roles."
-                    phase="Phase 4"
-                    icon={Users}
-                    plannedFeatures={[
-                      'Recruiter profiles with email, phone & LinkedIn',
-                      'Conversation history log & last contact date',
-                      'Link recruiters across multiple applications',
-                      'Quick follow-up reminder creation',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/interviews"
-                element={
-                  <ModuleRoadmapPage
-                    title="Interview Rounds"
-                    description="Manage multi-round interviews, meeting links, interviewers, preparation notes, and feedback."
-                    phase="Phase 5"
-                    icon={MessageSquareMore}
-                    plannedFeatures={[
-                      'Multiple rounds per application (Screening, Technical, HR)',
-                      'Meeting links, interviewer details & outcome tracking',
-                      'Dedicated interview preparation notes workspace',
-                      'Automatic application status history updates',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/reminders"
-                element={
-                  <ModuleRoadmapPage
-                    title="Reminders & Notifications"
-                    description="Never miss a follow-up or deadline with scheduled reminder processing, in-app alerts, and Resend email notifications."
-                    phase="Phase 6"
-                    icon={BellRing}
-                    plannedFeatures={[
-                      'Follow-up, interview, assessment & deadline reminders',
-                      'In-app notification center & browser alerts',
-                      'Scheduled Resend email delivery with duplicate prevention',
-                      'Priority sorting and completion workflows',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/resumes"
-                element={
-                  <ModuleRoadmapPage
-                    title="Resume Library"
-                    description="Store versioned PDF resumes in Supabase Storage with custom tags, skills, and application links."
-                    phase="Phase 7"
-                    icon={FileText}
-                    plannedFeatures={[
-                      'Secure PDF upload & download via Supabase Storage RLS',
-                      'Multiple named resume versions with skill tags',
-                      'Associate specific resume versions with applications',
-                      'Direct integration with Gemini AI matching',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/ai-assistant"
-                element={
-                  <ModuleRoadmapPage
-                    title="AI Career Assistant"
-                    description="Gemini-powered resume matching, skill gap analysis, job description parsing, and recruiter email drafting."
-                    phase="Phase 7"
-                    icon={Sparkles}
-                    plannedFeatures={[
-                      'PDF resume vs. job description transparent match scoring',
-                      'Technical & soft skill gap analysis with learning roadmap',
-                      'Follow-up, thank-you & outreach email generator',
-                      'Structured job description requirements extraction',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/analytics"
-                element={
-                  <ModuleRoadmapPage
-                    title="Career Analytics"
-                    description="Database-backed conversion metrics, response rates, employment-type breakdowns, and time-to-interview insights."
-                    phase="Phase 8"
-                    icon={BarChart3}
-                    plannedFeatures={[
-                      'Interview, offer & rejection conversion rates',
-                      'Applications by employment type, work mode & company',
-                      'Average time between application and first interview',
-                      'Monthly pipeline velocity trends',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/calendar"
-                element={
-                  <ModuleRoadmapPage
-                    title="Opportunity Calendar"
-                    description="Unified monthly and weekly calendar of interviews, application deadlines, assessments, and follow-ups."
-                    phase="Phase 8"
-                    icon={CalendarDays}
-                    plannedFeatures={[
-                      'Monthly and weekly interactive calendar views',
-                      'Color-coded interview, deadline & reminder events',
-                      'Quick jump to linked application details',
-                      'Optional Google Calendar sync',
-                    ]}
-                  />
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ModuleRoadmapPage
-                    title="Account & Workspace Settings"
-                    description="Profile management, Supabase Auth session settings, notification preferences, and theme customization."
-                    phase="Phase 2"
-                    icon={Settings}
-                    plannedFeatures={[
-                      'Supabase Auth profile, password reset & session controls',
-                      'Email & browser notification preferences',
-                      'Theme & workspace defaults',
-                      'Data export & account security controls',
-                    ]}
-                  />
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <AuthProvider>
+          <BrowserRouter>
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+
+                <Route element={<PublicOnlyRoute />}>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/signup" element={<SignupPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                </Route>
+
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/auth/callback" element={<AuthCallbackPage />} />
+
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppLayout />}>
+                    <Route path="/dashboard" element={<DashboardPage />} />
+                    <Route path="/applications" element={<ApplicationsPage />} />
+                    <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+                    <Route path="/companies" element={<CompaniesPage />} />
+                    <Route path="/companies/:id" element={<CompanyDetailPage />} />
+                    <Route path="/recruiters" element={<RecruitersPage />} />
+                    <Route path="/recruiters/:id" element={<RecruiterDetailPage />} />
+                    <Route path="/interviews" element={<InterviewsPage />} />
+                    <Route path="/interviews/:id" element={<InterviewDetailPage />} />
+                    <Route path="/reminders" element={<RemindersPage />} />
+                    <Route path="/resumes" element={<ResumesPage />} />
+                    <Route path="/resume-intelligence" element={<ResumeIntelligencePage />} />
+                    <Route path="/career-intelligence" element={<CareerIntelligencePage />} />
+                    <Route path="/ai-assistant" element={<CareerIntelligencePage />} />
+                    <Route path="/analytics" element={<AnalyticsPage />} />
+                    <Route path="/calendar" element={<CalendarPage />} />
+                    <Route path="/jobs" element={<JobsPage />} />
+                    <Route path="/jobs/:id" element={<JobDetailPage />} />
+                    <Route path="/profile" element={<CareerProfilePage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                  </Route>
+                </Route>
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   )

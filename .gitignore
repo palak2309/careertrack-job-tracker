@@ -6,17 +6,20 @@ node_modules/
 # Build outputs
 dist/
 build/
+coverage/
 *.tsbuildinfo
 
-# Environment files
+# Environment and secret files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.local
 
 # Logs
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+*.log
 
 # Editor & OS
 .DS_Store
@@ -24,20 +27,3 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
-# Dependencies
-node_modules/
-
-# Build files
-dist/
-build/
-coverage/
-
-# Environment and secret files
-.env
-.env.*
-!.env.example
-
-# Local files
-*.local
-.DS_Store
-Thumbs.db

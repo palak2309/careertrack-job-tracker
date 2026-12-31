@@ -6,7 +6,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     <div
       ref={ref}
       className={cn(
-        'rounded-2xl border border-border bg-card text-card-foreground shadow-[0_1px_2px_rgba(23,17,43,0.04)] transition-colors duration-200',
+        'rounded-[var(--radius-card)] border border-border bg-card text-card-foreground shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-editorial)]',
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('text-base font-semibold leading-none tracking-tight text-foreground', className)}
+      className={cn('text-base font-semibold leading-snug tracking-tight text-foreground', className)}
       {...props}
     />
   )

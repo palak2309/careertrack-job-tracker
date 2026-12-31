@@ -2,45 +2,44 @@ import type { ApplicationPriority, ApplicationStatus, ReminderPriority } from '@
 
 export const STATUS_BADGE_STYLES: Record<ApplicationStatus, string> = {
   Saved:
-    'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700',
+    'bg-secondary text-[var(--text-secondary)] border-border',
   Applied:
-    'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70',
+    'bg-accent text-accent-foreground border-[var(--brand-primary)]/25',
   Assessment:
-    'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/70',
+    'bg-secondary text-[var(--brand-deep)] border-[var(--border-strong)]',
   Screening:
-    'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800/70',
+    'bg-[var(--brand-rose-soft)] text-[var(--brand-rose)] border-[var(--brand-rose)]/25',
   Interview:
-    'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800/70',
+    'bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] border-[var(--brand-teal)]/25',
   'Technical Round':
-    'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/70',
+    'bg-[var(--brand-teal-soft)] text-[var(--brand-teal)] border-[var(--brand-teal)]/35',
   'HR Round':
-    'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70',
+    'bg-accent text-accent-foreground border-[var(--brand-primary)]/30',
   'Offer Received':
-    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70',
+    'bg-emerald-500/12 text-emerald-700 border-emerald-600/25 dark:text-emerald-300 dark:border-emerald-500/30',
   Rejected:
-    'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/70',
+    'bg-rose-500/10 text-rose-700 border-rose-600/25 dark:text-rose-300 dark:border-rose-500/30',
   Withdrawn:
-    'bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800/70 dark:text-zinc-400 dark:border-zinc-700',
+    'bg-muted text-muted-foreground border-border',
 }
 
 export const STATUS_CHART_COLORS: Record<ApplicationStatus, string> = {
-  Saved: '#94a3b8',
-  Applied: '#8b5cf6',
-  Assessment: '#a78bfa',
-  Screening: '#d946ef',
-  Interview: '#ec4899',
-  'Technical Round': '#6366f1',
-  'HR Round': '#f472b6',
-  'Offer Received': '#10b981',
-  Rejected: '#ef4444',
-  Withdrawn: '#71717a',
+  Saved: '#9E96AC',
+  Applied: '#5D3A9B',
+  Assessment: '#876BC2',
+  Screening: '#B83B64',
+  Interview: '#0F766E',
+  'Technical Round': '#149488',
+  'HR Round': '#C76988',
+  'Offer Received': '#15803D',
+  Rejected: '#BE123C',
+  Withdrawn: '#6B6478',
 }
 
 export const PRIORITY_BADGE_STYLES: Record<ApplicationPriority | ReminderPriority, string> = {
-  High: 'bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800/70',
-  Medium:
-    'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70',
-  Low: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700',
+  High: 'bg-[var(--brand-rose-soft)] text-[var(--brand-rose)] border-[var(--brand-rose)]/25',
+  Medium: 'bg-accent text-accent-foreground border-[var(--brand-primary)]/20',
+  Low: 'bg-secondary text-muted-foreground border-border',
 }
 
 export const ACTIVE_PIPELINE_STATUSES: ApplicationStatus[] = [

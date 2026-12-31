@@ -1,24 +1,30 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import {
   BarChart3,
   BellRing,
   Briefcase,
   Building2,
   CalendarDays,
+  Compass,
+  FileSearch,
   FileText,
   LayoutDashboard,
+  LogOut,
   MessageSquareMore,
   Settings,
   Sparkles,
+  UserCheck,
   Users,
   X,
 } from 'lucide-react'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/utils/cn'
 
 export interface NavItem {
   label: string
   to: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
   badge?: string
 }
 
@@ -26,7 +32,8 @@ const NAV_SECTIONS: { heading: string; items: NavItem[] }[] = [
   {
     heading: 'Workspace',
     items: [
-      { label: 'Dashboard', to: '/', icon: LayoutDashboard },
+      { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
+      { label: 'Job Discovery', to: '/jobs', icon: Compass },
       { label: 'Applications', to: '/applications', icon: Briefcase },
       { label: 'Interviews', to: '/interviews', icon: MessageSquareMore },
       { label: 'Reminders', to: '/reminders', icon: BellRing },
@@ -38,13 +45,15 @@ const NAV_SECTIONS: { heading: string; items: NavItem[] }[] = [
     items: [
       { label: 'Companies', to: '/companies', icon: Building2 },
       { label: 'Recruiters', to: '/recruiters', icon: Users },
+      { label: 'Career Profile', to: '/profile', icon: UserCheck },
       { label: 'Resume Library', to: '/resumes', icon: FileText },
+      { label: 'Resume Intelligence', to: '/resume-intelligence', icon: FileSearch, badge: 'AI' },
     ],
   },
   {
     heading: 'Intelligence',
     items: [
-      { label: 'AI Assistant', to: '/ai-assistant', icon: Sparkles, badge: 'Gemini' },
+      { label: 'Career Intelligence', to: '/career-intelligence', icon: Sparkles, badge: 'USP 4' },
       { label: 'Analytics', to: '/analytics', icon: BarChart3 },
       { label: 'Settings', to: '/settings', icon: Settings },
     ],
@@ -57,30 +66,40 @@ interface SidebarProps {
 }
 
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
+  const { user, profile, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  const handleSignOut = async () => {
+    onCloseMobile()
+    await signOut()
+    navigate('/login', { replace: true })
+  }
+
+  const displayName = profile?.full_name?.trim() || user?.email?.split('@')[0] || 'Account'
+  const displayEmail = profile?.email || user?.email || ''
+
   const navContent = (
-    <div className="flex h-full flex-col bg-card border-r border-border">
+    <div className="flex h-full flex-col border-r border-border bg-secondary/75 dark:bg-secondary">
       {/* Brand header */}
-      <div className="flex items-center justify-between px-5 py-5 border-b border-border/70">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 via-violet-600 to-pink-500 text-white shadow-sm shadow-purple-500/25">
-            <Briefcase className="h-4 w-4" />
-          </div>
-          <div>
-            <p className="font-display text-base font-bold tracking-tight text-foreground leading-none">
+      <div className="flex h-16 items-center justify-between border-b border-border px-5">
+        <Link to="/" onClick={onCloseMobile} className="flex items-center gap-3 min-w-0">
+          <BrandMark />
+          <div className="min-w-0">
+            <p className="font-display text-sm font-semibold tracking-tight text-foreground leading-none">
               CareerTrack
             </p>
-            <p className="mt-1 text-[11px] font-medium text-muted-foreground leading-none">
-              Job &amp; Internship CRM
+            <p className="mt-1 font-mono text-[11px] text-muted-foreground leading-none truncate">
+              Career CRM
             </p>
           </div>
-        </div>
+        </Link>
         <button
           type="button"
           onClick={onCloseMobile}
-          className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary lg:hidden cursor-pointer"
+          className="rounded-[var(--radius-control)] p-1.5 text-muted-foreground transition-colors hover:bg-card hover:text-foreground lg:hidden cursor-pointer"
           aria-label="Close navigation menu"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.65} />
         </button>
       </div>
 
@@ -88,7 +107,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Primary navigation">
         {NAV_SECTIONS.map((section) => (
           <div key={section.heading}>
-            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+            <p className="px-3 mb-2 text-xs font-medium text-muted-foreground">
               {section.heading}
             </p>
             <ul className="space-y-1">
@@ -98,32 +117,41 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
-                      end={item.to === '/'}
+                      end={item.to === '/dashboard'}
                       onClick={onCloseMobile}
                       className={({ isActive }) =>
                         cn(
-                          'group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
+                          'group relative flex h-9 items-center justify-between rounded-[var(--radius-control)] px-3 text-sm font-medium transition-[background-color,border-color,color] duration-150',
                           isActive
-                            ? 'bg-gradient-to-r from-purple-600/12 via-violet-500/10 to-pink-500/10 text-purple-700 dark:text-purple-300 shadow-[inset_0_0_0_1px_rgba(124,58,237,0.18)]'
-                            : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
+                            ? 'border border-border bg-card text-foreground shadow-[var(--shadow-xs)]'
+                            : 'border border-transparent text-[var(--text-secondary)] hover:bg-card/65 hover:text-foreground'
                         )
                       }
                     >
                       {({ isActive }) => (
                         <>
-                          <span className="flex items-center gap-3">
-                            <Icon
-                              className={cn(
-                                'h-4 w-4 transition-colors',
-                                isActive
-                                  ? 'text-purple-600 dark:text-purple-400'
-                                  : 'text-muted-foreground group-hover:text-foreground'
-                              )}
+                          {isActive && (
+                            <span
+                              className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-primary"
+                              aria-hidden="true"
                             />
-                            <span>{item.label}</span>
+                          )}
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span className="flex w-5 shrink-0 items-center justify-center">
+                              <Icon
+                                strokeWidth={1.65}
+                                className={cn(
+                                  'h-4 w-4 transition-colors',
+                                  isActive
+                                    ? 'text-primary'
+                                    : 'text-muted-foreground group-hover:text-foreground'
+                                )}
+                              />
+                            </span>
+                            <span className="truncate">{item.label}</span>
                           </span>
                           {item.badge && (
-                            <span className="rounded-full bg-pink-500/12 px-2 py-0.5 text-[10px] font-semibold text-pink-600 dark:text-pink-300">
+                            <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-secondary)]">
                               {item.badge}
                             </span>
                           )}
@@ -138,13 +166,28 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
         ))}
       </nav>
 
-      {/* Workspace phase footer */}
-      <div className="p-4 border-t border-border/70">
-        <div className="rounded-2xl border border-purple-200/70 dark:border-purple-800/50 bg-gradient-to-br from-purple-50/90 via-card to-pink-50/70 dark:from-purple-950/40 dark:via-card dark:to-pink-950/30 p-3.5">
-          <p className="text-xs font-semibold text-foreground">Phase 1 · Frontend Ready</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            One workspace. Every application. Every opportunity.
-          </p>
+      {/* Authenticated user session footer */}
+      <div className="border-t border-border p-4">
+        <div className="rounded-[var(--radius-card)] border border-border bg-card p-3.5 shadow-[var(--shadow-xs)] space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-foreground truncate">{displayName}</p>
+              <p className="text-[11px] text-muted-foreground truncate">{displayEmail}</p>
+            </div>
+            <span
+              className="h-2 w-2 shrink-0 rounded-full bg-[var(--brand-teal)]"
+              title="Authenticated session"
+              aria-hidden="true"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-secondary/70 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" strokeWidth={1.65} />
+            Sign Out
+          </button>
         </div>
       </div>
     </div>
@@ -165,7 +208,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] shadow-2xl">
+          <aside className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] shadow-[var(--shadow-md)]">
             {navContent}
           </aside>
         </div>

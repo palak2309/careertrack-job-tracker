@@ -1,14 +1,15 @@
 import { cva } from 'class-variance-authority'
 
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors',
+  'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary/10 text-primary',
-        secondary: 'border-border bg-secondary text-secondary-foreground',
-        pink: 'border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-800/60 dark:bg-pink-950/60 dark:text-pink-300',
-        outline: 'border-border text-foreground',
+        default: 'border-[var(--border-color)] bg-accent text-accent-foreground',
+        secondary: 'border-border bg-secondary text-[var(--text-secondary)]',
+        pink: 'border-[var(--brand-rose)]/25 bg-[var(--brand-rose-soft)] text-[var(--brand-rose)]',
+        teal: 'border-[var(--brand-teal)]/25 bg-[var(--brand-teal-soft)] text-[var(--brand-teal)]',
+        outline: 'border-border bg-card text-[var(--text-secondary)]',
       },
     },
     defaultVariants: {
