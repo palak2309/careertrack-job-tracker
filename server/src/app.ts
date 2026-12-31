@@ -16,10 +16,21 @@ export function createApp(): Express {
   // Security headers
   app.use(helmet())
 
-  // Restrict cross-origin requests to the configured frontend origin
+  // Restrict cross-origin requests to the configured frontend origin allowlist
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: (origin, callback) => {
+        if (!origin) {
+          callback(null, true)
+          return
+        }
+        const normalized = origin.replace(/\/+$/, '')
+        if (env.ALLOWED_ORIGINS.includes(normalized)) {
+          callback(null, true)
+          return
+        }
+        callback(null, false)
+      },
       credentials: true,
     })
   )

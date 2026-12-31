@@ -64,7 +64,7 @@ export interface JobSourceStatus {
   name: string
   providerType: 'User-Submitted' | 'Official API Adapter' | 'Permitted Feed Adapter'
   configured: boolean
-  connectionState: 'ready_manual' | 'not_connected' | 'error'
+  connectionState: 'ready_manual' | 'connected' | 'not_connected' | 'error'
   supportedFeatures: string[]
   lastSyncedAt: string | null
   lastError: string | null

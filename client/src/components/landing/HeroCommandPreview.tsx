@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
-type StageView = 'dashboard' | 'applications' | 'discovery' | 'intelligence'
+type StageView = 'dashboard' | 'applications' | 'discovery' | 'intelligence' | 'companies' | 'resumes'
 
 const STAGE_TABS: {
   id: StageView
@@ -28,12 +28,12 @@ const STAGE_TABS: {
   { id: 'intelligence', label: 'Intelligence', icon: Sparkles },
 ]
 
-const SIDEBAR_MODULES: { label: string; view: StageView | null; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
+const SIDEBAR_MODULES: { label: string; view: StageView; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
   { label: 'Dashboard', view: 'dashboard', icon: LayoutDashboard },
   { label: 'Job Discovery', view: 'discovery', icon: Compass },
   { label: 'Applications', view: 'applications', icon: Briefcase },
-  { label: 'Companies & Contacts', view: null, icon: Building2 },
-  { label: 'Resume Vault', view: null, icon: FileText },
+  { label: 'Companies & Contacts', view: 'companies', icon: Building2 },
+  { label: 'Resume Vault', view: 'resumes', icon: FileText },
   { label: 'Career Intelligence', view: 'intelligence', icon: Sparkles },
   { label: 'Pipeline Analytics', view: 'dashboard', icon: BarChart3 },
 ]
@@ -131,16 +131,11 @@ export function HeroCommandPreview({ scrollSettle, enableMotion }: HeroCommandPr
                   <button
                     key={mod.label}
                     type="button"
-                    disabled={!mod.view}
-                    onClick={() => {
-                      if (mod.view) setActiveView(mod.view)
-                    }}
-                    className={`flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-left text-xs transition-colors motion-reduce:transition-none ${
+                    onClick={() => setActiveView(mod.view)}
+                    className={`flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-left text-xs transition-colors motion-reduce:transition-none cursor-pointer ${
                       isActive
                         ? 'bg-[#4c2a85]/45 text-[#f3efe6] border border-[#a98bff]/30'
-                        : mod.view
-                          ? 'text-[#bdb6c9] hover:bg-white/5 hover:text-[#f3efe6] cursor-pointer border border-transparent'
-                          : 'text-[#948ca3]/80 cursor-default border border-transparent'
+                        : 'text-[#bdb6c9] hover:bg-white/5 hover:text-[#f3efe6] border border-transparent'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.65} />
@@ -370,6 +365,92 @@ export function HeroCommandPreview({ scrollSettle, enableMotion }: HeroCommandPr
                   <span>
                     Deterministic matching and Growth Planner are active; live Gemini coaching and
                     drafting require external API credentials (not connected yet).
+                  </span>
+                </div>
+              </>
+            )}
+
+            {activeView === 'companies' && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-display text-base font-semibold text-[#f3efe6]">
+                      Companies &amp; Recruiter Contacts
+                    </p>
+                    <p className="text-xs text-[#948ca3]">
+                      Target company directory, linked applications, and recruiter relationship notes
+                    </p>
+                  </div>
+                  <Badge className="border-[#a98bff]/30 bg-[#a98bff]/15 text-[#d8ccff]">
+                    CRM Linked
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="rounded-[var(--radius-control)] border border-white/10 bg-[#181327] p-3.5 space-y-1">
+                    <p className="text-xs font-semibold text-[#f3efe6]">Company Directory</p>
+                    <p className="text-[11px] text-[#948ca3] leading-relaxed">
+                      Tracks industry, location, website, and per-company application history in{' '}
+                      <span className="font-mono text-[#d8ccff]">public.companies</span>.
+                    </p>
+                  </div>
+                  <div className="rounded-[var(--radius-control)] border border-white/10 bg-[#181327] p-3.5 space-y-1">
+                    <p className="text-xs font-semibold text-[#f3efe6]">Recruiter &amp; Contact CRM</p>
+                    <p className="text-[11px] text-[#948ca3] leading-relaxed">
+                      Links hiring contacts, email/phone, designation, and notes directly to
+                      companies and applications.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 rounded-[var(--radius-control)] border border-white/10 bg-[#181327] px-3.5 py-2.5 text-[11px] text-[#bdb6c9]">
+                  <ShieldCheck className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#a7f3d0]" />
+                  <span>
+                    All company and contact records are isolated per authenticated user via
+                    PostgreSQL RLS.
+                  </span>
+                </div>
+              </>
+            )}
+
+            {activeView === 'resumes' && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-display text-base font-semibold text-[#f3efe6]">
+                      Private Resume Vault
+                    </p>
+                    <p className="text-xs text-[#948ca3]">
+                      Versioned PDF &amp; DOCX storage with short-lived signed URLs and AI parsing
+                    </p>
+                  </div>
+                  <Badge className="border-[#34d399]/30 bg-[#34d399]/10 text-[#a7f3d0]">
+                    Private Bucket
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="rounded-[var(--radius-control)] border border-white/10 bg-[#181327] p-3.5 space-y-1">
+                    <p className="text-xs font-semibold text-[#f3efe6]">Per-User Folder Storage</p>
+                    <p className="text-[11px] text-[#948ca3] leading-relaxed">
+                      Accepts PDF &amp; DOCX up to 10 MB under{' '}
+                      <span className="font-mono text-[#d8ccff]">user_id/filename</span> with
+                      Storage RLS.
+                    </p>
+                  </div>
+                  <div className="rounded-[var(--radius-control)] border border-white/10 bg-[#181327] p-3.5 space-y-1">
+                    <p className="text-xs font-semibold text-[#f3efe6]">Consented AI Extraction</p>
+                    <p className="text-[11px] text-[#948ca3] leading-relaxed">
+                      Extracts text in memory without retaining raw text on Express; review edits
+                      before merging to your profile.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 rounded-[var(--radius-control)] border border-white/10 bg-[#181327] px-3.5 py-2.5 text-[11px] text-[#bdb6c9]">
+                  <FileText className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#a98bff]" />
+                  <span>
+                    Link specific resume versions directly to each job application in your pipeline.
                   </span>
                 </div>
               </>
